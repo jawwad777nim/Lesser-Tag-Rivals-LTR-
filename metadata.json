@@ -1,0 +1,6 @@
+{
+  "name": "Laser Tag Rivals (LTR)",
+  "description": "Real-life camera laser tag game with internet multiplayer rooms, glassy electric-blue UI, and scannable QR badges.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

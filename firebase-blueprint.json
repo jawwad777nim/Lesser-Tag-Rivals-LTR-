@@ -1,0 +1,98 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated player profile, blaster loadout, optical target settings, and career stats.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "Firebase Auth UID of the owner." },
+        "callsign": { "type": "string", "description": "In-game player callsign (1-14 chars)." },
+        "team": { "type": "string", "enum": ["COBALT", "HYPER_CYAN"] },
+        "blaster": { "type": "string", "enum": ["PULSE", "STRIKER", "RAIL"] },
+        "targetPreset": { "type": "string", "enum": ["CRIMSON", "VOLT_ORANGE", "SOLAR_YELLOW", "NEON_GREEN", "ELECTRIC_BLUE", "CYBER_MAGENTA"] },
+        "customHue": { "type": "number", "description": "Optional calibrated hue 0-360." },
+        "customSat": { "type": "number", "description": "Optional calibrated minimum saturation 0-1." },
+        "soundEnabled": { "type": "boolean" },
+        "hapticsEnabled": { "type": "boolean" },
+        "torchFlashEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "callsign", "team", "blaster", "targetPreset", "soundEnabled", "hapticsEnabled", "torchFlashEnabled", "createdAt", "updatedAt"]
+    },
+    "MatchRecord": {
+      "title": "MatchRecord",
+      "description": "Completed match record synced to the authenticated player's cloud history.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "modeLabel": { "type": "string" },
+        "roomCode": { "type": "string" },
+        "tags": { "type": "integer" },
+        "hits": { "type": "integer" },
+        "shotsFired": { "type": "integer" },
+        "accuracyPercent": { "type": "integer" },
+        "damageDealt": { "type": "integer" },
+        "deaths": { "type": "integer" },
+        "bestStreak": { "type": "integer" },
+        "rivalCount": { "type": "integer" },
+        "won": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["userId", "modeLabel", "tags", "hits", "shotsFired", "accuracyPercent", "damageDealt", "deaths", "bestStreak", "rivalCount", "won", "createdAt"]
+    },
+    "OnlineRoom": {
+      "title": "OnlineRoom",
+      "description": "Real-time internet multiplayer laser tag arena room with bounded player roster.",
+      "type": "object",
+      "properties": {
+        "hostUid": { "type": "string" },
+        "hostCallsign": { "type": "string" },
+        "mode": { "type": "string", "enum": ["FREE_FOR_ALL", "TEAM_CLASH"] },
+        "detectionMode": { "type": "string", "enum": ["DUAL", "COLOR_LOCK", "QR_BADGE"] },
+        "durationSec": { "type": "integer" },
+        "status": { "type": "string", "enum": ["WAITING", "ACTIVE", "ENDED"] },
+        "memberUids": { "type": "array", "description": "Bounded array (max 12) of connected player UIDs." },
+        "players": { "type": "object", "description": "Map keyed by player UID containing live callsign, team, health, tags, hits, shots, deaths, streak." },
+        "matchStartedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." },
+        "updatedAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["hostUid", "hostCallsign", "mode", "detectionMode", "durationSec", "status", "memberUids", "players", "createdAt", "updatedAt"]
+    },
+    "CombatEvent": {
+      "title": "CombatEvent",
+      "description": "Immutable hit or elimination event sent from shooter to target over internet.",
+      "type": "object",
+      "properties": {
+        "roomCode": { "type": "string" },
+        "kind": { "type": "string", "enum": ["HIT", "ELIM"] },
+        "shooterUid": { "type": "string" },
+        "shooterCallsign": { "type": "string" },
+        "targetUid": { "type": "string" },
+        "damage": { "type": "integer" },
+        "crit": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "Server timestamp." }
+      },
+      "required": ["roomCode", "kind", "shooterUid", "shooterCallsign", "targetUid", "damage", "crit", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private authenticated player profile and settings."
+    },
+    "/users/{userId}/matches/{matchId}": {
+      "schema": { "$ref": "#/entities/MatchRecord" },
+      "description": "Cloud-synced match logs owned exclusively by userId."
+    },
+    "/rooms/{roomCode}": {
+      "schema": { "$ref": "#/entities/OnlineRoom" },
+      "description": "Real-time internet multiplayer laser tag room keyed by short shareable code."
+    },
+    "/rooms/{roomCode}/events/{eventId}": {
+      "schema": { "$ref": "#/entities/CombatEvent" },
+      "description": "Immutable real-time combat events targeted to a rival UID."
+    }
+  }
+}
